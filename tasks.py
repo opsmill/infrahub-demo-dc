@@ -401,7 +401,7 @@ def demo_vpn_opsmill(context: Context, branch: str = "add-vpn-opsmill") -> None:
 
 
 @task(optional=["branch", "topology"])
-def containerlab(context: Context, branch: str = "add-dc3", topology: str = "DC-3") -> None:
+def containerlab(context: Context, branch: str = "add-dc3", topology: str = "dc-arista") -> None:
     """Generate configs and deploy containerlab topology."""
     console.print()
     console.print(

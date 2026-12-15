@@ -124,8 +124,9 @@ topology:
 {%-                            if device_kinds.get(device2_name) == "arista_ceos" %}
 {%-                                set endpoint2 = endpoint2.split("/")[0] %}
 {%-                            endif %}
+{# The tag after the next line has no hyphen, so that each link keeps its own line. #}
     - endpoints: ["{{ endpoint1 }}", "{{ endpoint2 }}"]
-{%-                        endif %}
+{%                         endif %}
 {%-                    endif %}
 {%-                endif %}
 {%-            endfor %}

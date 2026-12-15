@@ -59,7 +59,7 @@ uv run invoke demo-dc-arista
 This command:
 
 1. Creates a new branch `add-dc3`
-2. Loads the DC-3 Arista design (`objects/dc/dc-arista-s.yml`)
+2. Loads the data center dc-arista, which uses the design PHYSICAL DC ARISTA S (`objects/dc/dc-arista-s.yml`)
 3. Returns immediately after loading (generator runs asynchronously)
 
 ### Wait for generator completion
@@ -75,7 +75,7 @@ The generator runs automatically in the background. Monitor its progress:
 Generator execution typically takes 2-3 minutes as it creates devices, interfaces, IP addresses, and routing configurations.
 
 :::tip
-While waiting, you can review the design parameters at **Network Topologies → Deployments → Data center → DC-3** to see what will be created.
+While waiting, you can review the design parameters at **Network Topologies → Deployments → Data center → dc-arista** to see what will be created.
 :::
 
 ## Step 2: Create a proposed change and merge
@@ -85,10 +85,10 @@ Before extracting configurations, merge the topology to the main branch:
 1. Navigate to **Proposed Changes**
 2. Click **New Proposed Change**
 3. Fill in the form:
-   - **Name**: `Add DC-3 Arista data center`
+   - **Name**: `Add dc-arista Arista data center`
    - **Source Branch**: `add-dc3`
    - **Destination Branch**: `main`
-   - **Description**: `Deploy DC-3 with Arista switches for Containerlab testing`
+   - **Description**: `Deploy dc-arista with Arista switches for Containerlab testing`
 4. Click **Create Proposed Change**
 5. Review validations and artifacts
 6. Click **Merge** once all checks pass
@@ -121,21 +121,19 @@ The invoke task runs `uv run scripts/get_configs.py --branch add-dc3` which:
 ```text
 generated-configs/
 ├── clab/
-│   └── DC-3.clab.yml       # Containerlab topology definition
+│   └── dc-arista.clab.yml       # Containerlab topology definition
 └── devices/
-    ├── dc3-spine1.cfg      # Spine switch configurations
-    ├── dc3-spine2.cfg
-    ├── dc3-leaf1.cfg       # Leaf switch configurations
-    ├── dc3-leaf2.cfg
-    ├── dc3-leaf3.cfg
-    ├── dc3-leaf4.cfg
-    ├── dc3-border-leaf1.cfg  # Border leaf configurations
-    └── dc3-border-leaf2.cfg
+    ├── dc-arista-spine-01.cfg   # Spine switch configurations
+    ├── dc-arista-spine-02.cfg
+    ├── dc-arista-leaf-01.cfg    # Leaf switch configurations
+    ├── dc-arista-leaf-02.cfg
+    ├── dc-arista-leaf-03.cfg
+    └── dc-arista-leaf-04.cfg
 ```
 
 ### Operation 2: Deploy with Containerlab
 
-The invoke task then runs `sudo -E containerlab deploy -t generated-configs/clab/DC-3.clab.yml` which:
+The invoke task then runs `sudo -E containerlab deploy -t generated-configs/clab/dc-arista.clab.yml` which:
 
 - Reads the topology definition file
 - Pulls the Arista cEOS Docker image from the OpsMill artifact repository
@@ -167,7 +165,7 @@ Once deployment completes, verify the virtual lab is running:
 ### Check container status
 
 ```bash
-sudo containerlab inspect --name DC-3
+sudo containerlab inspect --name dc-arista
 ```
 
 You should see output showing all devices with their management IP addresses and states.
@@ -175,7 +173,7 @@ You should see output showing all devices with their management IP addresses and
 ### List running containers
 
 ```bash
-docker ps --filter "label=containerlab=DC-3"
+docker ps --filter "label=containerlab=dc-arista"
 ```
 
 All device containers should show as "Up" with healthy status.
@@ -187,7 +185,7 @@ All device containers should show as "Up" with healthy status.
 sudo containerlab inspect --all
 
 # Show detailed topology
-sudo containerlab graph --name DC-3
+sudo containerlab graph --name dc-arista
 ```
 
 ## Step 5: Access virtual devices
@@ -197,7 +195,7 @@ Connect to any device in your virtual lab using the Containerlab CLI:
 ### Connect to a spine switch
 
 ```bash
-sudo containerlab exec --name DC-3 --node dc3-spine1 Cli
+sudo containerlab exec --name dc-arista --node dc-arista-spine-01 Cli
 ```
 
 This drops you into the Arista EOS CLI. Try some commands:
@@ -221,7 +219,7 @@ Type `exit` to return to your shell.
 ### Connect to a leaf switch
 
 ```bash
-sudo containerlab exec --name DC-3 --node dc3-leaf1 Cli
+sudo containerlab exec --name dc-arista --node dc-arista-leaf-01 Cli
 ```
 
 Verify the leaf's connectivity to spines:
@@ -242,7 +240,7 @@ show bgp evpn summary
 Containerlab also provides SSH access to devices. Find the management IPs:
 
 ```bash
-sudo containerlab inspect --name DC-3
+sudo containerlab inspect --name dc-arista
 ```
 
 Then SSH using the displayed IP addresses:
@@ -258,7 +256,7 @@ Default credentials are typically `admin` / `admin` for cEOS devices.
 When you're done testing, destroy the lab to free resources:
 
 ```bash
-sudo containerlab destroy --name DC-3
+sudo containerlab destroy --name dc-arista
 ```
 
 This command:
@@ -290,7 +288,7 @@ Congratulations! You've completed the Containerlab deployment workflow:
 Deploy configurations from any branch:
 
 ```bash
-uv run invoke containerlab --branch my-branch --topology DC-3
+uv run invoke containerlab --branch my-branch --topology dc-arista
 ```
 
 ### Testing configuration changes
@@ -311,7 +309,7 @@ Use this workflow to test changes before production:
 Ensure you're using `sudo` for Containerlab commands:
 
 ```bash
-sudo -E containerlab deploy -t generated-configs/clab/DC-3.clab.yml
+sudo -E containerlab deploy -t generated-configs/clab/dc-arista.clab.yml
 ```
 
 The `-E` flag preserves environment variables (important for Docker access).
@@ -329,14 +327,14 @@ If the cEOS image pull fails, verify:
 Check container logs:
 
 ```bash
-docker logs clab-DC-3-dc3-spine1
+docker logs dc-arista-spine-01
 ```
 
 Look for configuration syntax errors or boot failures.
 
 ### Out of memory errors
 
-Containerlab labs can be resource-intensive. For DC-3 with 8 devices:
+Containerlab labs can be resource-intensive. For dc-arista with 6 switches:
 
 - Minimum: 4GB RAM
 - Recommended: 8GB RAM

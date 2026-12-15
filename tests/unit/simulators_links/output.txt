@@ -1,0 +1,59 @@
+---
+name: dc-clab-test
+prefix: ""
+
+mgmt:
+  network: dc-clab-test
+  ipv4-subnet: 172.20.3.0/24
+
+topology:
+  kinds:
+    arista_ceos:
+      image: "registry.opsmill.io/external/ceos-image:4.29.0.2F"
+      exec:
+        - sleep 10
+        - FastCli -p 15 -c 'security pki key generate rsa 4096 eAPI.key'
+        - FastCli -p 15 -c 'security pki certificate generate self-signed eAPI.crt key eAPI.key generate rsa 4096 validity 30000 parameters common-name eAPI'
+
+  nodes:
+    dc-clab-test-leaf-01:
+      kind: arista_ceos
+      type: CCS-720DP-48S-2F
+      mgmt-ipv4: 172.20.3.10
+      startup-config: ../devices/dc-clab-test-leaf-01.cfg
+    dc-clab-test-leaf-02:
+      kind: arista_ceos
+      type: CCS-720DP-48S-2F
+      mgmt-ipv4: 172.20.3.11
+      startup-config: ../devices/dc-clab-test-leaf-02.cfg
+    dc-clab-test-leaf-03:
+      kind: arista_ceos
+      type: CCS-720DP-48S-2F
+      mgmt-ipv4: 172.20.3.12
+      startup-config: ../devices/dc-clab-test-leaf-03.cfg
+    dc-clab-test-leaf-04:
+      kind: arista_ceos
+      type: CCS-720DP-48S-2F
+      mgmt-ipv4: 172.20.3.13
+      startup-config: ../devices/dc-clab-test-leaf-04.cfg
+    dc-clab-test-spine-01:
+      kind: arista_ceos
+      type: DCS-7280DR3-24-F
+      mgmt-ipv4: 172.20.3.2
+      startup-config: ../devices/dc-clab-test-spine-01.cfg
+    dc-clab-test-spine-02:
+      kind: arista_ceos
+      type: DCS-7280DR3-24-F
+      mgmt-ipv4: 172.20.3.3
+      startup-config: ../devices/dc-clab-test-spine-02.cfg
+
+
+  links:
+    - endpoints: ["dc-clab-test-leaf-01:eth49", "dc-clab-test-spine-01:eth1"]
+    - endpoints: ["dc-clab-test-leaf-01:eth50", "dc-clab-test-spine-02:eth1"]
+    - endpoints: ["dc-clab-test-leaf-02:eth49", "dc-clab-test-spine-01:eth2"]
+    - endpoints: ["dc-clab-test-leaf-02:eth50", "dc-clab-test-spine-02:eth2"]
+    - endpoints: ["dc-clab-test-leaf-03:eth49", "dc-clab-test-spine-01:eth3"]
+    - endpoints: ["dc-clab-test-leaf-03:eth50", "dc-clab-test-spine-02:eth3"]
+    - endpoints: ["dc-clab-test-leaf-04:eth49", "dc-clab-test-spine-01:eth4"]
+    - endpoints: ["dc-clab-test-leaf-04:eth50", "dc-clab-test-spine-02:eth4"]

@@ -790,6 +790,18 @@ class TopologyCreator:
             allow_upsert=True,
         )
 
+        if any(pool.get("type") == "Management" for pool in subnets):
+            # Before the devices: Docker gives the first address to the gateway of a Containerlab network.
+            await self.client.allocate_next_ip_address(
+                resource_pool=self.client.store.get(
+                    kind=CoreIPAddressPool,
+                    key="management_ip_pool",
+                    branch=self.branch,
+                ),
+                identifier=f"{self.data.get('name')}-management-gateway",
+                data={"description": f"{self.data.get('name')} Management gateway"},
+            )
+
     async def create_split_loopback_pools(self, technical_subnet_obj: Any) -> None:
         """Create separate IP address pools for underlay and VTEP loopbacks.
 

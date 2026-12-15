@@ -31,7 +31,7 @@ spec:
             description: Management IPv4 Prefix Pool
             status: active
             member_type: prefix
-            is_pool: true
+            # Not is_pool: devices take their management address from this prefix, and must not get its network address.
             role: management
       ip_namespace: default
     - name: Customer-IPv4

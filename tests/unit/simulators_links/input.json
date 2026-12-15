@@ -1,0 +1,1491 @@
+{
+  "data": {
+    "TopologyDeployment": {
+      "edges": [
+        {
+          "node": {
+            "name": {
+              "value": "dc-clab-test"
+            },
+            "management_subnet": {
+              "node": {
+                "prefix": {
+                  "value": "172.20.3.0/24"
+                }
+              }
+            },
+            "design": {
+              "node": {
+                "type": {
+                  "value": "DC"
+                }
+              }
+            },
+            "devices": {
+              "edges": [
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-console-01"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.8/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "IOLAN"
+                        },
+                        "containerlab_os": {
+                          "value": "linux"
+                        }
+                      }
+                    },
+                    "role": {
+                      "value": "console"
+                    },
+                    "device_type": {
+                      "node": {
+                        "name": {
+                          "value": "SCG50R"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": []
+                    }
+                  }
+                },
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-console-02"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.9/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "IOLAN"
+                        },
+                        "containerlab_os": {
+                          "value": "linux"
+                        }
+                      }
+                    },
+                    "role": {
+                      "value": "console"
+                    },
+                    "device_type": {
+                      "node": {
+                        "name": {
+                          "value": "SCG50R"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": []
+                    }
+                  }
+                },
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-dc_firewall-01"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.6/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "JunOS"
+                        },
+                        "containerlab_os": {
+                          "value": "juniper_vjunosswitch"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": []
+                    }
+                  }
+                },
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-dc_firewall-02"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.7/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "JunOS"
+                        },
+                        "containerlab_os": {
+                          "value": "juniper_vjunosswitch"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": []
+                    }
+                  }
+                },
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-leaf-01"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.10/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "EOS"
+                        },
+                        "containerlab_os": {
+                          "value": "arista_ceos"
+                        }
+                      }
+                    },
+                    "role": {
+                      "value": "leaf"
+                    },
+                    "device_type": {
+                      "node": {
+                        "name": {
+                          "value": "CCS-720DP-48S-2F"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": [
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet49"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-5789-7363-2959-c516ea46f501)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet1/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet49"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet50"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-67de-eb17-295e-c51db11b1ce7)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet1/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet50"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-leaf-02"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.11/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "EOS"
+                        },
+                        "containerlab_os": {
+                          "value": "arista_ceos"
+                        }
+                      }
+                    },
+                    "role": {
+                      "value": "leaf"
+                    },
+                    "device_type": {
+                      "node": {
+                        "name": {
+                          "value": "CCS-720DP-48S-2F"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": [
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet49"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-5b94-7c56-2951-c518db70f5c4)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet2/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet49"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet50"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-6c1b-7442-295f-c511be53e0e2)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet2/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet50"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-leaf-03"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.12/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "EOS"
+                        },
+                        "containerlab_os": {
+                          "value": "arista_ceos"
+                        }
+                      }
+                    },
+                    "role": {
+                      "value": "leaf"
+                    },
+                    "device_type": {
+                      "node": {
+                        "name": {
+                          "value": "CCS-720DP-48S-2F"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": [
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet49"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-5fb5-c431-295b-c51112c2fb87)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet3/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet49"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-03"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet50"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-6fdc-4f07-2957-c51afbe002c8)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet3/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet50"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-03"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-leaf-04"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.13/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "EOS"
+                        },
+                        "containerlab_os": {
+                          "value": "arista_ceos"
+                        }
+                      }
+                    },
+                    "role": {
+                      "value": "leaf"
+                    },
+                    "device_type": {
+                      "node": {
+                        "name": {
+                          "value": "CCS-720DP-48S-2F"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": [
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet49"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-63bc-d915-2953-c51dae507ca8)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet4/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet49"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-04"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet50"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-7436-280b-2952-c517a0bb1f80)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet4/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet50"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-04"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-oob-01"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.4/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "IOS-XE"
+                        },
+                        "containerlab_os": {
+                          "value": "ios"
+                        }
+                      }
+                    },
+                    "role": {
+                      "value": "oob"
+                    },
+                    "device_type": {
+                      "node": {
+                        "name": {
+                          "value": "C9200L-24P-4G"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": []
+                    }
+                  }
+                },
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-oob-02"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.5/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "IOS-XE"
+                        },
+                        "containerlab_os": {
+                          "value": "ios"
+                        }
+                      }
+                    },
+                    "role": {
+                      "value": "oob"
+                    },
+                    "device_type": {
+                      "node": {
+                        "name": {
+                          "value": "C9200L-24P-4G"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": []
+                    }
+                  }
+                },
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-spine-01"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.2/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "EOS"
+                        },
+                        "containerlab_os": {
+                          "value": "arista_ceos"
+                        }
+                      }
+                    },
+                    "role": {
+                      "value": "spine"
+                    },
+                    "device_type": {
+                      "node": {
+                        "name": {
+                          "value": "DCS-7280DR3-24-F"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": [
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet1/1"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-5789-7363-2959-c516ea46f501)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet1/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet49"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet2/1"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-5b94-7c56-2951-c518db70f5c4)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet2/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet49"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet3/1"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-5fb5-c431-295b-c51112c2fb87)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet3/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet49"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-03"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet4/1"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-63bc-d915-2953-c51dae507ca8)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet4/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet49"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-04"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "node": {
+                    "name": {
+                      "value": "dc-clab-test-spine-02"
+                    },
+                    "os_version": {
+                      "value": null
+                    },
+                    "primary_address": {
+                      "node": {
+                        "address": {
+                          "value": "172.20.3.3/24"
+                        }
+                      }
+                    },
+                    "platform": {
+                      "node": {
+                        "name": {
+                          "value": "EOS"
+                        },
+                        "containerlab_os": {
+                          "value": "arista_ceos"
+                        }
+                      }
+                    },
+                    "role": {
+                      "value": "spine"
+                    },
+                    "device_type": {
+                      "node": {
+                        "name": {
+                          "value": "DCS-7280DR3-24-F"
+                        }
+                      }
+                    },
+                    "interfaces": {
+                      "edges": [
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet1/1"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-67de-eb17-295e-c51db11b1ce7)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet1/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet50"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-01"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet2/1"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-6c1b-7442-295f-c511be53e0e2)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet2/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet50"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet3/1"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-6fdc-4f07-2957-c51afbe002c8)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet3/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet50"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-03"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "node": {
+                            "name": {
+                              "value": "Ethernet4/1"
+                            },
+                            "role": {
+                              "value": "unnumbered"
+                            },
+                            "connector": {
+                              "node": {
+                                "hfid": null,
+                                "display_label": "DcimCable(ID: 18f162a9-7436-280b-2952-c517a0bb1f80)",
+                                "status": {
+                                  "value": "connected"
+                                },
+                                "cable_type": {
+                                  "value": "dac-passive"
+                                },
+                                "connected_endpoints": {
+                                  "edges": [
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet4/1"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-spine-02"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "node": {
+                                        "__typename": "InterfacePhysical",
+                                        "name": {
+                                          "value": "Ethernet50"
+                                        },
+                                        "role": {
+                                          "value": "unnumbered"
+                                        },
+                                        "device": {
+                                          "node": {
+                                            "name": {
+                                              "value": "dc-clab-test-leaf-04"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

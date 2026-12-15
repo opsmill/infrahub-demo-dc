@@ -13,6 +13,12 @@ infrahub_tests:
         spec:
           kind: "jinja2-transform-unit-render"
           directory: simulators
+      # The baseline has no Arista cEOS device, so it renders no links.
+      - name: links_on_separate_lines
+        expect: PASS
+        spec:
+          kind: "jinja2-transform-unit-render"
+          directory: simulators_links
 
   - resource: Jinja2Transform
     resource_name: proxmox_vm_config
