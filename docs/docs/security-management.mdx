@@ -2,6 +2,8 @@
 title: Working with security management
 ---
 
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 This tutorial walks you through Infrahub's security management capabilities. You'll explore how security policies are modeled as structured data, how they relate to firewalls, and how Infrahub transforms security policy objects into vendor-specific firewall configurations.
 
 By the end of this tutorial, you'll understand how to manage firewall policies using Infrahub's security schema and generate deployment-ready configurations.
@@ -38,62 +40,10 @@ As Infrahub provides the user a flexible schema, this specific security schema i
 
 ### Security schema architecture
 
-```mermaid
-graph TB
-    subgraph "Address Objects"
-        IP[SecurityIPAddress]
-        Prefix[SecurityPrefix]
-        IPRange[SecurityIPRange]
-        FQDN[SecurityFQDN]
-        AddressGroup[SecurityAddressGroup]
-
-        AddressGroup -.->|contains| IP
-        AddressGroup -.->|contains| Prefix
-        AddressGroup -.->|contains| IPRange
-        AddressGroup -.->|contains| FQDN
-    end
-
-    subgraph "Service Objects"
-        Service[SecurityService]
-        ServiceRange[SecurityServiceRange]
-        ServiceGroup[SecurityServiceGroup]
-
-        ServiceGroup -.->|contains| Service
-        ServiceGroup -.->|contains| ServiceRange
-    end
-
-    subgraph "Application Objects"
-        Application[SecurityApplication]
-        URLCategory[SecurityURLCategory]
-    end
-
-    subgraph "Policy Objects"
-        Zone[SecurityZone]
-        Policy[SecurityPolicy]
-        PolicyRule[SecurityPolicyRule]
-        Profile[SecurityProfile]
-        Schedule[SecuritySchedule]
-        Firewall[SecurityFirewall]
-
-        Policy -->|contains| PolicyRule
-        Policy -->|applied to| Firewall
-        PolicyRule -->|source zone| Zone
-        PolicyRule -->|destination zone| Zone
-        PolicyRule -->|source addresses| AddressGroup
-        PolicyRule -->|destination addresses| AddressGroup
-        PolicyRule -->|services| ServiceGroup
-        PolicyRule -->|applications| Application
-        PolicyRule -->|URL categories| URLCategory
-        PolicyRule -->|security profile| Profile
-        PolicyRule -->|schedule| Schedule
-    end
-
-    style Policy fill:#e74c3c,stroke:#c0392b,stroke-width:3px,color:#fff
-    style PolicyRule fill:#e67e22,stroke:#d35400,stroke-width:2px,color:#fff
-    style Firewall fill:#3498db,stroke:#2980b9,stroke-width:3px,color:#fff
-    style AddressGroup fill:#2ecc71,stroke:#27ae60,stroke-width:2px,color:#fff
-    style ServiceGroup fill:#9b59b6,stroke:#8e44ad,stroke-width:2px,color:#fff
-```
+<picture>
+  <source media="(max-width: 600px)" srcSet={useBaseUrl('/img/security-schema-narrow.svg')} />
+  <img src={useBaseUrl('/img/security-schema.svg')} alt="A security policy is applied to firewalls and contains policy rules. Each rule refers to a source and a destination zone, source and destination address groups, service groups, applications, URL categories, a security profile, and a schedule. An address group contains IP addresses, prefixes, IP ranges, and FQDNs, and a service group contains services and service ranges." />
+</picture>
 
 **Key relationships:**
 

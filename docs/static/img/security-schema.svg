@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="650" viewBox="0 0 900 650" role="img" aria-labelledby="title desc">
+<title id="title">Security schema of the demo</title>
+<desc id="desc">A security policy is applied to firewalls and contains policy rules. Each rule refers to a source and a destination zone, source and destination address groups, service groups, applications, URL categories, a security profile, and a schedule. An address group contains IP addresses, prefixes, IP ranges, and FQDNs. A service group contains services and service ranges.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#08738f"/></marker></defs>
+<rect width="900" height="650" rx="16" fill="white"/>
+<g font-family="Inter, Arial, sans-serif">
+<path d="M115 275 V201" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="131" y="240" text-anchor="start" font-size="17" font-weight="500" fill="#264D59">applied to</text>
+<path d="M175 335 H244" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="211.5" y="321" text-anchor="middle" font-size="17" font-weight="500" fill="#264D59">contains</text>
+<circle cx="115" cy="135" r="56" fill="#f2fcff" stroke="none"/><g transform="translate(115 135)"><rect x="-38" y="-27" width="76" height="54" rx="5" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-38 -9 H38 M-38 9 H38 M-12 -27 V-9 M14 -27 V-9 M-25 -9 V9 M1 -9 V9 M26 -9 V9 M-12 9 V27 M14 9 V27" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><text x="115" y="63" text-anchor="middle" font-size="23" font-weight="500" fill="#0B1828">Firewall</text>
+<circle cx="115" cy="335" r="56" fill="#f2fcff" stroke="none"/><g transform="translate(115 335)"><path d="M-25 -35 H11 L27 -19 V35 H-25 Z M11 -35 V-19 H27" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 -6 H16 M-14 7 H16 M-14 20 H6" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><text x="115" y="423" text-anchor="middle" font-size="23" font-weight="500" fill="#0B1828">Policy</text>
+<circle cx="318" cy="335" r="62" fill="#f2fcff" stroke="#0B97BB" stroke-width="3"/><g transform="translate(318 335)"><rect x="-36" y="-31" width="72" height="15" rx="4" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-36" y="-7.5" width="72" height="15" rx="4" fill="white" stroke="#0B97BB" stroke-width="3"/><rect x="-36" y="16" width="72" height="15" rx="4" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-24" cy="0" r="3" fill="#0B97BB"/></g><text x="318" y="429" text-anchor="middle" font-size="23" font-weight="500" fill="#0B1828">Policy rule</text>
+<path d="M375.0 298.0 L502 62" fill="none" stroke="#08738f" stroke-width="2" stroke-linecap="round"/>
+<circle cx="532" cy="62" r="28" fill="#f2fcff" stroke="none"/><g transform="translate(532 62)"><rect x="-17" y="-13" width="34" height="26" rx="6" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/><circle cx="0" cy="0" r="3.5" fill="#0B97BB"/></g>
+<text x="570" y="61" text-anchor="start" font-size="21" font-weight="500" fill="#0B1828">Zone</text>
+<text x="570" y="84" text-anchor="start" font-size="17" font-weight="500" fill="#264D59">source · destination</text>
+<path d="M381.0 309.5 L502 172" fill="none" stroke="#08738f" stroke-width="2" stroke-linecap="round"/>
+<circle cx="532" cy="172" r="28" fill="#f2fcff" stroke="none"/><g transform="translate(532 172)"><path d="M0 16 C-9 6 -12 0 -12 -5 A12 12 0 0 1 12 -5 C12 0 9 6 0 16 Z" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-5" r="3.5" fill="#0B97BB"/></g>
+<text x="570" y="171" text-anchor="start" font-size="21" font-weight="500" fill="#0B1828">Address group</text>
+<text x="570" y="194" text-anchor="start" font-size="17" font-weight="500" fill="#264D59">source · destination</text>
+<path d="M734 165 H748 M748 120.0 V210.0" fill="none" stroke="#b4cbd3" stroke-width="2" stroke-linecap="round"/>
+<path d="M748 120.0 H758" fill="none" stroke="#b4cbd3" stroke-width="2" stroke-linecap="round"/>
+<text x="765" y="126.0" text-anchor="start" font-size="18" font-weight="500" fill="#0B1828">IP address</text>
+<path d="M748 150.0 H758" fill="none" stroke="#b4cbd3" stroke-width="2" stroke-linecap="round"/>
+<text x="765" y="156.0" text-anchor="start" font-size="18" font-weight="500" fill="#0B1828">Prefix</text>
+<path d="M748 180.0 H758" fill="none" stroke="#b4cbd3" stroke-width="2" stroke-linecap="round"/>
+<text x="765" y="186.0" text-anchor="start" font-size="18" font-weight="500" fill="#0B1828">IP range</text>
+<path d="M748 210.0 H758" fill="none" stroke="#b4cbd3" stroke-width="2" stroke-linecap="round"/>
+<text x="765" y="216.0" text-anchor="start" font-size="18" font-weight="500" fill="#0B1828">FQDN</text>
+<path d="M384.8 322.0 L502 296" fill="none" stroke="#08738f" stroke-width="2" stroke-linecap="round"/>
+<circle cx="532" cy="296" r="28" fill="#f2fcff" stroke="none"/><g transform="translate(532 296)"><path d="M-15 -11 H15 V7 H7 V13 H-7 V7 H-15 Z M-7 -4 V0 M0 -4 V0 M7 -4 V0" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="570" y="303" text-anchor="start" font-size="21" font-weight="500" fill="#0B1828">Service group</text>
+<path d="M728 297 H742 M742 282.0 V312.0" fill="none" stroke="#b4cbd3" stroke-width="2" stroke-linecap="round"/>
+<path d="M742 282.0 H752" fill="none" stroke="#b4cbd3" stroke-width="2" stroke-linecap="round"/>
+<text x="759" y="288.0" text-anchor="start" font-size="18" font-weight="500" fill="#0B1828">Service</text>
+<path d="M742 312.0 H752" fill="none" stroke="#b4cbd3" stroke-width="2" stroke-linecap="round"/>
+<text x="759" y="318.0" text-anchor="start" font-size="18" font-weight="500" fill="#0B1828">Service range</text>
+<path d="M386.0 335.0 L502 384" fill="none" stroke="#08738f" stroke-width="2" stroke-linecap="round"/>
+<circle cx="532" cy="384" r="28" fill="#f2fcff" stroke="none"/><g transform="translate(532 384)"><rect x="-16" y="-13" width="32" height="26" rx="4" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-16 -5 H16" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-10" cy="-9" r="1.5" fill="#08738f"/></g>
+<text x="570" y="391" text-anchor="start" font-size="21" font-weight="500" fill="#0B1828">Application</text>
+<path d="M384.8 348.0 L502 456" fill="none" stroke="#08738f" stroke-width="2" stroke-linecap="round"/>
+<circle cx="532" cy="456" r="28" fill="#f2fcff" stroke="none"/><g transform="translate(532 456)"><circle cx="0" cy="0" r="14" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="0" rx="6" ry="14" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 0 H14" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="570" y="463" text-anchor="start" font-size="21" font-weight="500" fill="#0B1828">URL category</text>
+<path d="M381.0 360.5 L502 528" fill="none" stroke="#08738f" stroke-width="2" stroke-linecap="round"/>
+<circle cx="532" cy="528" r="28" fill="#f2fcff" stroke="none"/><g transform="translate(532 528)"><path d="M0 -16 L13 -10 V0 C13 8 7 13 0 16 C-7 13 -13 8 -13 0 V-10 Z" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 0 L-1 4 L6 -4" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="570" y="535" text-anchor="start" font-size="21" font-weight="500" fill="#0B1828">Security profile</text>
+<path d="M375.0 372.0 L502 600" fill="none" stroke="#08738f" stroke-width="2" stroke-linecap="round"/>
+<circle cx="532" cy="600" r="28" fill="#f2fcff" stroke="none"/><g transform="translate(532 600)"><circle cx="0" cy="0" r="14" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -8 V0 L6 4" fill="none" stroke="#08738f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="570" y="607" text-anchor="start" font-size="21" font-weight="500" fill="#0B1828">Schedule</text>
+</g>
+</svg>
