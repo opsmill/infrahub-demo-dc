@@ -467,6 +467,7 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
             if claim.already_cabled:
                 self.logger.info(f"- {host_name}:{nic_name} is already cabled to {leaf.name.value}, keeping it")
                 await self._keep_tracked(claim.allocation)
+                await self._retain_cabling(host_iface.id, await self._cable_id(host_iface.id))
                 return True, leaf
             leaf_iface = claim.port
 
@@ -486,11 +487,16 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
                 await cable.save(allow_upsert=True)
             except GraphQLError as exc:
                 await self._release_claim(claim)
-                if await self._has_cable(host_iface.id):
+                cable_id = await self._cable_id(host_iface.id)
+                if cable_id:
                     # An overlapping run for this same host cabled the NIC
-                    # first. Its own allocation holds that port.
+                    # first. Both runs share the host's tracking group, so the
+                    # cable, the NIC and the port allocation are saved again
+                    # here, or whichever run finishes last would delete them.
                     self.logger.info(f"- {host_name}:{nic_name} was cabled by an overlapping run, keeping it")
-                    return True, None
+                    far_device_id = await self._retain_cabling(host_iface.id, cable_id)
+                    await self._retain_port_allocation(host_iface.id)
+                    return True, next((item for item in ranked_leafs if item.id == far_device_id), None)
                 self.logger.warning(
                     f"- {leaf.name.value}:{leaf_iface.name.value} was claimed by a concurrent "
                     f"run ({exc}), trying another port for {host_name}:{nic_name}"
@@ -673,17 +679,17 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
         if claim.fresh:
             await self._delete_port_allocation(claim.allocation.id)
 
-    async def _has_cable(self, interface_id: str) -> bool:
-        """Return whether an interface has a cable now, read fresh.
+    async def _cable_id(self, interface_id: str) -> str | None:
+        """Return the cable attached to an interface now, read fresh.
 
         Args:
             interface_id: The interface.
 
         Returns:
-            True when a cable is attached.
+            The cable's id, or None when no cable is attached.
         """
         interface = await self.client.get(kind=InterfacePhysical, branch=self.branch, id=interface_id)
-        return bool(interface.connector.id)
+        return interface.connector.id or None
 
     async def _delete_port_allocation(self, allocation_id: str) -> None:
         """Delete an allocation this run drew but cannot use, so its number is free again.

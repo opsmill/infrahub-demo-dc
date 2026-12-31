@@ -126,11 +126,16 @@ class FakeInfrahub:
 
 
 def _generator(fake: FakeInfrahub) -> VirtualizationHostCablingGenerator:
-    """Build the generator around the fake client, skipping InfrahubGenerator's constructor."""
+    """Build the generator around the fake client, skipping InfrahubGenerator's constructor.
+
+    _retain_cabling is replaced with a recorder: it re-saves a cable through the SDK's relationship
+    managers, which the fake client does not model, and these tests only need to know it was asked.
+    """
     generator = VirtualizationHostCablingGenerator.__new__(VirtualizationHostCablingGenerator)
     generator.client = fake.client
     generator.branch = "add-host"
     generator.logger = MagicMock()
+    generator._retain_cabling = AsyncMock(return_value=None)  # type: ignore[method-assign]
     return generator
 
 
@@ -337,14 +342,16 @@ async def test_nic_cabled_by_an_overlapping_run_stops() -> None:
     )
     nic = _host_nic()
     free = {LEAF.id: [_port("Ethernet1")]}
+    generator = _generator(fake)
 
-    attached, leaf = await _generator(fake)._cable_nic("host-1", "eth0", 0, nic, [LEAF], free)
+    attached, _ = await generator._cable_nic("host-1", "eth0", 0, nic, [LEAF], free)
 
     assert attached
-    assert leaf is None
     assert fake.called("delete") == [{"id": "allocation-1"}]
     fake.created[0].save.assert_not_awaited()
     assert len(fake.cables) == 1
+    # The other run's cable and NIC are saved again, so this run does not delete them.
+    generator._retain_cabling.assert_awaited_once_with(NIC_ID, "cable-by-other-run")  # type: ignore[attr-defined]
 
 
 async def test_nic_already_cabled_to_the_drawn_port_keeps_its_allocation() -> None:
@@ -356,10 +363,13 @@ async def test_nic_already_cabled_to_the_drawn_port_keeps_its_allocation() -> No
     )
     nic = _host_nic()
     free = {LEAF.id: [_port("Ethernet2")]}
+    fake.nic_cabled = True
+    generator = _generator(fake)
 
-    attached, leaf = await _generator(fake)._cable_nic("host-1", "eth0", 0, nic, [LEAF], free)
+    attached, leaf = await generator._cable_nic("host-1", "eth0", 0, nic, [LEAF], free)
 
     assert attached
     assert leaf is LEAF
     assert fake.cables == []
     fake.created[0].save.assert_awaited_once_with(allow_upsert=True)
+    generator._retain_cabling.assert_awaited_once_with(NIC_ID, "cable-by-other-run")  # type: ignore[attr-defined]
