@@ -38,6 +38,7 @@ query HostLeafPorts($host: String!) {
   InterfacePhysical(device__name__value: $host) {
     edges {
       node {
+        id
         name {
           value
         }
@@ -90,9 +91,12 @@ async def _leaf_ports(client: InfrahubClient, host: str, branch: str) -> dict[st
             continue
         for endpoint_edge in cable["connected_endpoints"]["edges"]:
             endpoint = endpoint_edge["node"]
+            # The far end is whichever endpoint is not this NIC. Compared by id: a device's display
+            # label carries more than its name (a host's adds its hypervisor type).
+            if endpoint["id"] == nic["id"]:
+                continue
             device = ((endpoint.get("device") or {}).get("node") or {}).get("display_label")
-            if device and device != host:
-                ports[name] = f"{device}:{endpoint['display_label']}"
+            ports[name] = f"{device}:{endpoint['display_label']}"
     return ports
 
 
@@ -135,6 +139,10 @@ async def test_02_hosts_get_different_leaf_ports(
     log.info("Leaf ports per host: %s", ports)
 
     first, second = (set(ports[host].values()) for host in c.CABLING_HOSTS)
+    for host in c.CABLING_HOSTS:
+        assert all(port.startswith(f"{c.DC_ARISTA_NAME}-leaf") for port in ports[host].values()), (
+            f"{host} is not cabled to {c.DC_ARISTA_NAME} leafs: {ports[host]}"
+        )
     assert not first & second, f"Both branches cabled a host to {sorted(first & second)}. Ports per host: {ports}"
     module_state["ports"] = ports
 
