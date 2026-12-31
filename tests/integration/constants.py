@@ -106,6 +106,13 @@ POP_DESIGN = "VIRTUAL POP S"
 SEGMENT_BRANCH = "add-segment-opsmill"
 SEGMENT_OBJECT = "objects/segments/segment-opsmill.yml"
 
+CABLING_BRANCHES = ("cable-host-branch-a", "cable-host-branch-b")
+CABLING_HOST_OBJECTS = (
+    "tests/integration/data/virtualization/host-branch-a.yml",
+    "tests/integration/data/virtualization/host-branch-b.yml",
+)
+CABLING_HOSTS = ("it-branch-a-pve-01", "it-branch-b-pve-01")
+
 DAY2_BRANCH = "day2-scale-out-dc-arista"
 CONFLICT_BRANCH = "conflict-dc-arista"
 

@@ -19,7 +19,8 @@ across sites:
    picking whichever leafs currently have the most free "customer"-role
    interfaces available - so cabling naturally load-balances across
    leafs and adapts to whatever ports earlier hosts have already
-   consumed.
+   consumed. The port on each leaf comes from a number pool rather than
+   from what this branch can see - see _claim_port for why.
 3. Addressing: gives the host a management address from the fabric's
    hypervisor-management segment, once it is attached to the fabric. The
    address belongs here rather than in a generator of its own because it
@@ -43,13 +44,15 @@ generator. A larger template carries further NICs; only eth0/eth1 are
 cabled here.
 
 Idempotent, in the specific sense Infrahub means: a host already placed
-in a rack keeps its rack unit, an already-cabled NIC keeps its cable, and
-a leaf port is never handed out to more than one host.
+in a rack keeps its rack unit, an already-cabled NIC keeps its cable and
+its port allocation, and a leaf port is never handed out to more than one
+host - in this branch or in any other live branch.
 
 That is not the same as "skip the write". A generator run is the desired
 state for its target - Infrahub deletes anything the previous run saved
 that this run does not - so every object this generator owns (the host,
-its cabled NICs, and the cables to the leafs) is re-saved on every run
+its cabled NICs, their port allocations, and the cables to the leafs) is
+re-saved on every run
 even when nothing about it changed. Skipping those writes is what deleted
 host NICs, and then the hosts themselves, from a stack this generator had
 cabled on an earlier run. The leaf ports are the mirror image: they belong
@@ -58,6 +61,7 @@ them is what once let a recable delete a leaf's physical interface as an
 unclaimed member.
 """
 
+from dataclasses import dataclass
 from typing import Any
 
 from infrahub_sdk.exceptions import GraphQLError  # type: ignore[import-not-found]
@@ -68,6 +72,7 @@ from .common import extract_single_node, safe_sort_interface_list
 from .schema_protocols import (
     DcimCable,
     DcimDevice,
+    DcimPortAllocation,
     InterfacePhysical,
     ServiceNetworkSegment,
     VirtualizationPhysicalHost,
@@ -141,6 +146,60 @@ query RackOccupancy($rack_ids: [ID]) {
 }
 """
 
+# Port allocations are written with plain mutations where they must stay out of
+# the tracking group - see _port_allocation.
+CREATE_PORT_ALLOCATION = """
+mutation CreatePortAllocation($device: String!, $host_interface: String!) {
+  DcimPortAllocationCreate(data: {device: {id: $device}, host_interface: {id: $host_interface}}) {
+    ok
+    object {
+      id
+    }
+  }
+}
+"""
+
+REASSIGN_PORT_ALLOCATION = """
+mutation ReassignPortAllocation($id: String!, $host_interface: String!) {
+  DcimPortAllocationUpdate(data: {id: $id, host_interface: {id: $host_interface}}) {
+    ok
+  }
+}
+"""
+
+DELETE_PORT_ALLOCATION = """
+mutation DeletePortAllocation($id: String!) {
+  DcimPortAllocationDelete(data: {id: $id}) {
+    ok
+  }
+}
+"""
+
+PORT_FAR_END_QUERY = """
+query PortFarEnd($ids: [ID]) {
+  InterfacePhysical(ids: $ids) {
+    edges {
+      node {
+        connector {
+          node {
+            ... on DcimCable {
+              connected_endpoints {
+                edges {
+                  node {
+                    id
+                    __typename
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+"""
+
 DEFAULT_RACK_HEIGHT = 42
 
 # Hosts are placed on a fixed grid counted up from the bottom of the rack: the
@@ -150,6 +209,25 @@ DEFAULT_RACK_HEIGHT = 42
 # bottom keeps hosts clear of the fabric, which the DC generator stacks
 # downwards from U42 in TopologyCreator.assign_devices_to_racks.
 RACK_UNIT_STRIDE = 2
+
+
+@dataclass
+class PortClaim:
+    """A leaf port _claim_port picked for a host NIC, and the allocation that holds its number.
+
+    Attributes:
+        port: The leaf port to cable to.
+        allocation: The DcimPortAllocation holding the port's number.
+        fresh: Whether the allocation was drawn in this claim, outside any
+            tracking group, rather than reused from an earlier run.
+        already_cabled: The port is already cabled to this NIC, so there is
+            nothing to cable - only the allocation to keep.
+    """
+
+    port: Any
+    allocation: Any
+    fresh: bool
+    already_cabled: bool = False
 
 
 class VirtualizationHostCablingGenerator(InfrahubGenerator):
@@ -307,6 +385,7 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
             if existing.get("connector"):
                 self.logger.info(f"- {host_name}:{nic_name} already cabled, keeping it")
                 far_device_id = await self._retain_cabling(existing["id"], (existing["connector"] or {}).get("id"))
+                await self._retain_port_allocation(existing["id"])
                 if far_device_id and far_device_id in leafs_by_id:
                     cabled_leafs[far_device_id] = leafs_by_id[far_device_id]
                 attached_nics += 1
@@ -318,56 +397,14 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
                 id=existing["id"],
             )
 
-            # A concurrent generator run for another host can grab the same
-            # port between our scan above and this write - Infrahub rejects
-            # the second cable with a "maximum of 1 peer" error. Retry with
-            # the next candidate port instead of failing the whole host.
-            cabled = False
-            while not cabled and ranked_leafs:
-                leaf = ranked_leafs[index % len(ranked_leafs)]
-                pool = free_ports[leaf.id]
-                leaf_iface = pool.pop(0)
-                if not pool:
-                    # Dropping an exhausted leaf here is what keeps every leaf
-                    # left in ranked_leafs backed by at least one free port.
-                    ranked_leafs = [item for item in ranked_leafs if item.id != leaf.id]
-
-                host_iface.status.value = "active"
-                host_iface.description.value = f"Uplink to {leaf.name.value} {leaf_iface.name.value}"
-
-                try:
-                    cable = await self.client.create(
-                        kind=DcimCable,
-                        branch=self.branch,
-                        data={
-                            "status": "connected",
-                            "cable_type": "cat6",
-                            "connected_endpoints": [host_iface.id, leaf_iface.id],
-                        },
-                    )
-                    await cable.save(allow_upsert=True)
-                except GraphQLError as exc:
-                    self.logger.warning(
-                        f"- {leaf.name.value}:{leaf_iface.name.value} was claimed by a concurrent "
-                        f"run ({exc}), trying another port for {host_name}:{nic_name}"
-                    )
-                    continue
-
-                # The leaf port is never written or saved here. The cable's
-                # connected_endpoints already joins both sides, and the port
-                # belongs to the DC generator: saving it would enrol it in this
-                # generator's tracking group, and a later run that picks a
-                # different port (after a recable) would then delete the leaf's
-                # physical interface as an unclaimed member.
-                host_iface.connector = cable.id  # type: ignore[assignment]
-                await host_iface.save(allow_upsert=True)
-
-                self.logger.info(f"- Cabled {host_name}:{nic_name} -> {leaf.name.value}:{leaf_iface.name.value}")
-                cabled_leafs[leaf.id] = leaf
-                cabled = True
+            attached, cabled_leaf = await self._cable_nic(
+                host_name, nic_name, index, host_iface, ranked_leafs, free_ports
+            )
+            if attached:
                 attached_nics += 1
-
-            if not cabled:
+                if cabled_leaf is not None:
+                    cabled_leafs[cabled_leaf.id] = cabled_leaf
+            else:
                 self.logger.warning(f"No leaf switches with free ports left for {host_name}:{nic_name}")
 
         if not attached_nics:
@@ -383,6 +420,345 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
             primary_address=host.get("primary_address"),
             deployment_ids=self._deployment_ids(list(cabled_leafs.values())),
         )
+
+    async def _cable_nic(
+        self,
+        host_name: str,
+        nic_name: str,
+        index: int,
+        host_iface: Any,
+        ranked_leafs: list[Any],
+        free_ports: dict[str, list[Any]],
+    ) -> tuple[bool, Any | None]:
+        """Cable one host NIC to a leaf port the number pool hands it.
+
+        Concurrent runs for other hosts receive different numbers from the
+        pool, but a port cabled without an allocation can still be taken
+        between the scan in _place_and_cable and the cable write - Infrahub
+        rejects the second cable with a "maximum of 1 peer" error. The claim is
+        then released and _claim_port asked again, instead of failing the host.
+
+        Args:
+            host_name: Host name, for logging.
+            nic_name: Host NIC name.
+            index: Position of the NIC in HOST_INTERFACE_NAMES, which picks the
+                leaf so consecutive NICs land on different leafs.
+            host_iface: The host NIC, fetched for writing.
+            ranked_leafs: Leafs with free ports, most free first. A leaf whose
+                ports run out is removed in place.
+            free_ports: Each leaf's customer ports with no cable, by leaf id.
+                Ports are removed in place as they are tried.
+
+        Returns:
+            Whether the NIC is attached to the fabric, and the leaf it is
+            cabled to when this run knows it.
+        """
+        passed_over: set[str] = set()
+        while ranked_leafs:
+            leaf = ranked_leafs[index % len(ranked_leafs)]
+            pool = free_ports[leaf.id]
+            claim = await self._claim_port(leaf, pool, host_name, nic_name, host_iface.id, passed_over)
+            if not pool:
+                # Dropping an exhausted leaf here is what keeps every leaf left
+                # in ranked_leafs backed by at least one free port.
+                ranked_leafs[:] = [item for item in ranked_leafs if item.id != leaf.id]
+            if claim is None:
+                continue
+            if claim.already_cabled:
+                self.logger.info(f"- {host_name}:{nic_name} is already cabled to {leaf.name.value}, keeping it")
+                await self._keep_tracked(claim.allocation)
+                await self._retain_cabling(host_iface.id, await self._cable_id(host_iface.id))
+                return True, leaf
+            leaf_iface = claim.port
+
+            host_iface.status.value = "active"
+            host_iface.description.value = f"Uplink to {leaf.name.value} {leaf_iface.name.value}"
+
+            try:
+                cable = await self.client.create(
+                    kind=DcimCable,
+                    branch=self.branch,
+                    data={
+                        "status": "connected",
+                        "cable_type": "cat6",
+                        "connected_endpoints": [host_iface.id, leaf_iface.id],
+                    },
+                )
+                await cable.save(allow_upsert=True)
+            except GraphQLError as exc:
+                cable_id = await self._cable_id(host_iface.id)
+                if cable_id:
+                    # An overlapping run for this same host cabled the NIC
+                    # first. Both runs share the host's tracking group, so the
+                    # cable, the NIC and the port allocation are saved again
+                    # here, or whichever run finishes last would delete them.
+                    # When that run cabled the very port claimed here, it did so
+                    # with this same allocation, so the claim is kept, not
+                    # released.
+                    _, port_owner = await self._far_end_interface(leaf_iface.id)
+                    if port_owner != host_iface.id:
+                        await self._release_claim(claim)
+                    self.logger.info(f"- {host_name}:{nic_name} was cabled by an overlapping run, keeping it")
+                    far_device_id = await self._retain_cabling(host_iface.id, cable_id)
+                    await self._retain_port_allocation(host_iface.id)
+                    if port_owner == host_iface.id:
+                        return True, leaf
+                    return True, next((item for item in ranked_leafs if item.id == far_device_id), None)
+                await self._release_claim(claim)
+                self.logger.warning(
+                    f"- {leaf.name.value}:{leaf_iface.name.value} was claimed by a concurrent "
+                    f"run ({exc}), trying another port for {host_name}:{nic_name}"
+                )
+                continue
+
+            # Only now that the cable exists does the allocation join this
+            # host's tracking group, like the cable and the NIC.
+            await self._keep_tracked(claim.allocation)
+
+            # The leaf port is never written or saved here. The cable's
+            # connected_endpoints already joins both sides, and the port belongs
+            # to the DC generator: saving it would enrol it in this generator's
+            # tracking group, and a later run that picks a different port (after
+            # a recable) would then delete the leaf's physical interface as an
+            # unclaimed member.
+            host_iface.connector = cable.id  # type: ignore[assignment]
+            await host_iface.save(allow_upsert=True)
+
+            self.logger.info(f"- Cabled {host_name}:{nic_name} -> {leaf.name.value}:{leaf_iface.name.value}")
+            return True, leaf
+        return False, None
+
+    async def _claim_port(
+        self,
+        leaf: Any,
+        candidates: list[Any],
+        host_name: str,
+        nic_name: str,
+        host_interface_id: str,
+        passed_over: set[str],
+    ) -> PortClaim | None:
+        """Pick the leaf port the number pool hands this host NIC.
+
+        Picking the first port with no cable only sees this branch: a host
+        cabled on another branch that is not merged yet leaves its port looking
+        free, so two branches that each add a host pick the same port and the
+        second one hits a conflict on the port's connector at merge time. A
+        DcimPortAllocation draws its port_index from a number pool that counts
+        the numbers held on every live branch, scoped to the leaf, so each
+        branch receives a different port - and a number held only by a deleted
+        branch is handed out again. The index is the position of the port in
+        the leaf's customer ports, sorted by name.
+
+        A port the pool hands out can already have a cable: one made before
+        port allocations existed, or by hand. The pool cannot know about it, so
+        the allocation is handed to the NIC on the far end of that cable - or
+        to the port itself when the far end is not a physical interface - which
+        records the cable, and the next number is drawn.
+
+        Nothing here joins the tracking group: the caller keeps the allocation
+        once the cable exists. An allocation from an earlier run whose port is
+        not free is only passed over, never deleted or handed on - it is a
+        member of the previous run's group, so Infrahub removes it at the end of
+        this run when it is not saved again.
+
+        Each pass returns, records one existing cable, passes over one earlier
+        allocation, or gives up on the leaf, so the loop ends. Every call that
+        returns None empties `candidates` or leaves it shorter, so the cabling
+        loop always moves on.
+
+        Args:
+            leaf: The leaf switch to cable to.
+            candidates: The leaf's customer ports with no cable in this branch,
+                sorted by name.
+            host_name: Host name, for logging.
+            nic_name: Host NIC name, for logging.
+            host_interface_id: The host NIC that will be cabled.
+            passed_over: Allocations from earlier runs already passed over
+                for this NIC. Updated in place.
+
+        Returns:
+            The claim, or None when this leaf cannot give a port.
+        """
+        ports = await self.client.filters(
+            kind=InterfacePhysical,
+            branch=self.branch,
+            device__ids=[leaf.id],
+            role__value="customer",
+        )
+        by_name = {port.name.value: port for port in ports}
+        ordered = [by_name[name] for name in safe_sort_interface_list(list(by_name))]
+
+        while candidates:
+            try:
+                allocation, fresh = await self._port_allocation(leaf.id, host_interface_id, passed_over)
+            except GraphQLError as exc:
+                self.logger.warning(
+                    f"- No port number drawn on {leaf.name.value} for {host_name}:{nic_name} ({exc}), "
+                    "skipping this leaf"
+                )
+                candidates.clear()
+                return None
+            index = allocation.port_index.value
+            if index is None or not 1 <= index <= len(ordered):
+                self.logger.warning(
+                    f"- {leaf.name.value} has no customer port #{index} for {host_name}:{nic_name}, skipping this leaf"
+                )
+                await self._release_claim(PortClaim(port=None, allocation=allocation, fresh=fresh))
+                candidates.clear()
+                return None
+
+            port = ordered[index - 1]
+            for position, candidate in enumerate(candidates):
+                if candidate.id == port.id:
+                    return PortClaim(port=candidates.pop(position), allocation=allocation, fresh=fresh)
+
+            if not fresh:
+                passed_over.add(allocation.id)
+                continue
+
+            has_cable, owner_id = await self._far_end_interface(port.id)
+            if not has_cable:
+                # Free, but no longer a candidate: an earlier attempt in this
+                # run already tried it. Drawing again would hand back the same
+                # number, so give it back and leave this leaf.
+                await self._delete_port_allocation(allocation.id)
+                candidates.clear()
+                return None
+            if owner_id == host_interface_id:
+                return PortClaim(port=port, allocation=allocation, fresh=fresh, already_cabled=True)
+            await self.client.execute_graphql(
+                query=REASSIGN_PORT_ALLOCATION,
+                variables={"id": allocation.id, "host_interface": owner_id or port.id},
+                branch_name=self.branch,
+            )
+            self.logger.info(
+                f"- Recorded the existing cable on {leaf.name.value}:{port.name.value} (#{index}), "
+                f"drawing another port for {host_name}:{nic_name}"
+            )
+        return None
+
+    async def _port_allocation(self, leaf_id: str, host_interface_id: str, passed_over: set[str]) -> tuple[Any, bool]:
+        """Return the NIC's allocation on the leaf, drawing a number when it has none.
+
+        A new allocation is created with a plain mutation, outside the tracking
+        group: one that ends up recording another NIC's cable must not belong to
+        this host's run, or a later run of this host would delete it.
+
+        Args:
+            leaf_id: The leaf switch.
+            host_interface_id: The host NIC.
+            passed_over: Allocations from earlier runs not to return again.
+
+        Returns:
+            The allocation, with the number Infrahub drew in port_index, and
+            whether it was drawn now rather than held from an earlier run.
+
+        Raises:
+            GraphQLError: When no number can be drawn, for example because the
+                leaf's pool has none left.
+        """
+        allocations = await self.client.filters(
+            kind=DcimPortAllocation,
+            branch=self.branch,
+            host_interface__ids=[host_interface_id],
+            device__ids=[leaf_id],
+        )
+        for allocation in allocations:
+            if allocation.id not in passed_over:
+                return allocation, False
+        result = await self.client.execute_graphql(
+            query=CREATE_PORT_ALLOCATION,
+            variables={"device": leaf_id, "host_interface": host_interface_id},
+            branch_name=self.branch,
+        )
+        allocation_id = result["DcimPortAllocationCreate"]["object"]["id"]
+        return await self.client.get(kind=DcimPortAllocation, branch=self.branch, id=allocation_id), True
+
+    async def _release_claim(self, claim: PortClaim) -> None:
+        """Give back the number of a claim that will not be cabled.
+
+        Only an allocation drawn in this claim is deleted. One from an earlier
+        run is a member of the previous run's tracking group, so Infrahub
+        removes it at the end of this run as long as it is not saved again.
+
+        Args:
+            claim: The claim to release.
+        """
+        if claim.fresh:
+            await self._delete_port_allocation(claim.allocation.id)
+
+    async def _cable_id(self, interface_id: str) -> str | None:
+        """Return the cable attached to an interface now, read fresh.
+
+        Args:
+            interface_id: The interface.
+
+        Returns:
+            The cable's id, or None when no cable is attached.
+        """
+        interface = await self.client.get(kind=InterfacePhysical, branch=self.branch, id=interface_id)
+        return interface.connector.id or None
+
+    async def _delete_port_allocation(self, allocation_id: str) -> None:
+        """Delete an allocation this run drew but cannot use, so its number is free again.
+
+        Args:
+            allocation_id: The allocation to delete.
+        """
+        await self.client.execute_graphql(
+            query=DELETE_PORT_ALLOCATION,
+            variables={"id": allocation_id},
+            branch_name=self.branch,
+        )
+
+    async def _far_end_interface(self, port_id: str) -> tuple[bool, str | None]:
+        """Return the physical interface on the far end of the port's cable.
+
+        Read fresh rather than from the scan in _place_and_cable, so a cable a
+        concurrent run made since then is found too.
+
+        Args:
+            port_id: The leaf port.
+
+        Returns:
+            Whether the port has a cable, and the id of the physical interface
+            on its far end - None when there is no cable or the far end is not
+            a physical interface.
+        """
+        result = await self.client.execute_graphql(
+            query=PORT_FAR_END_QUERY,
+            variables={"ids": [port_id]},
+            branch_name=self.branch,
+        )
+        for port_edge in result.get("InterfacePhysical", {}).get("edges", []):
+            connector = (port_edge["node"].get("connector") or {}).get("node")
+            if not connector:
+                continue
+            for edge in (connector.get("connected_endpoints") or {}).get("edges", []):
+                endpoint = edge["node"]
+                if endpoint["id"] != port_id and endpoint["__typename"] == "InterfacePhysical":
+                    return True, endpoint["id"]
+            return True, None
+        return False, None
+
+    async def _retain_port_allocation(self, host_interface_id: str) -> None:
+        """Keep the port allocation of an already-cabled host NIC in the tracking group.
+
+        The allocation was saved by the run that did the cabling. Without this,
+        a later run hands Infrahub a desired state with no allocation in it,
+        Infrahub deletes it, and the number pool hands the port, which still
+        has its cable, to the next host.
+
+        Args:
+            host_interface_id: The host NIC that is already cabled.
+        """
+        allocations = await self.client.filters(
+            kind=DcimPortAllocation,
+            branch=self.branch,
+            host_interface__ids=[host_interface_id],
+        )
+        for allocation in allocations:
+            await self._keep_tracked(allocation)
 
     @staticmethod
     async def _keep_tracked(node: Any) -> None:
