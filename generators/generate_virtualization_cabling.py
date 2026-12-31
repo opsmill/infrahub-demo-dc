@@ -486,17 +486,25 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
                 )
                 await cable.save(allow_upsert=True)
             except GraphQLError as exc:
-                await self._release_claim(claim)
                 cable_id = await self._cable_id(host_iface.id)
                 if cable_id:
                     # An overlapping run for this same host cabled the NIC
                     # first. Both runs share the host's tracking group, so the
                     # cable, the NIC and the port allocation are saved again
                     # here, or whichever run finishes last would delete them.
+                    # When that run cabled the very port claimed here, it did so
+                    # with this same allocation, so the claim is kept, not
+                    # released.
+                    _, port_owner = await self._far_end_interface(leaf_iface.id)
+                    if port_owner != host_iface.id:
+                        await self._release_claim(claim)
                     self.logger.info(f"- {host_name}:{nic_name} was cabled by an overlapping run, keeping it")
                     far_device_id = await self._retain_cabling(host_iface.id, cable_id)
                     await self._retain_port_allocation(host_iface.id)
+                    if port_owner == host_iface.id:
+                        return True, leaf
                     return True, next((item for item in ranked_leafs if item.id == far_device_id), None)
+                await self._release_claim(claim)
                 self.logger.warning(
                     f"- {leaf.name.value}:{leaf_iface.name.value} was claimed by a concurrent "
                     f"run ({exc}), trying another port for {host_name}:{nic_name}"

@@ -373,3 +373,24 @@ async def test_nic_already_cabled_to_the_drawn_port_keeps_its_allocation() -> No
     assert fake.cables == []
     fake.created[0].save.assert_awaited_once_with(allow_upsert=True)
     generator._retain_cabling.assert_awaited_once_with(NIC_ID, "cable-by-other-run")  # type: ignore[attr-defined]
+
+
+async def test_overlapping_run_on_the_same_port_keeps_the_shared_allocation() -> None:
+    """When the overlapping run cabled the claimed port itself, the shared allocation is not deleted."""
+    fake = FakeInfrahub(
+        [_port("Ethernet1")],
+        draws=[1],
+        cable_saves=[GraphQLError(errors=[{"message": "maximum of 1 peer"}])],
+        nic_cabled=True,
+        far_ends={"port-Ethernet1": _far_end("port-Ethernet1", NIC_ID)},
+    )
+    nic = _host_nic()
+    free = {LEAF.id: [_port("Ethernet1")]}
+    generator = _generator(fake)
+
+    attached, leaf = await generator._cable_nic("host-1", "eth0", 0, nic, [LEAF], free)
+
+    assert attached
+    assert leaf is LEAF
+    assert fake.called("delete") == []
+    generator._retain_cabling.assert_awaited_once_with(NIC_ID, "cable-by-other-run")  # type: ignore[attr-defined]
