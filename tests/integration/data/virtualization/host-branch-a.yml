@@ -1,0 +1,14 @@
+---
+# One host for test_65_cabling_branches, loaded on its own branch.
+apiVersion: infrahub.app/v1
+kind: Object
+spec:
+  kind: VirtualizationPhysicalHost
+  data:
+    - name: "it-branch-a-pve-01"
+      description: "Host cabled on a branch by the integration suite"
+      object_template: VIRTUALIZATION_HOST_SMALL
+      location: "fra-1"
+      hypervisor_type: proxmox
+      member_of_groups:
+        - virtualization_hosts

@@ -262,3 +262,27 @@ nodes:
         kind: Attribute
         identifier: portallocation__host_interface
         order_weight: 1200
+
+extensions:
+  nodes:
+    # The allocation's required relationships would otherwise stop a host NIC
+    # or a leaf from being deleted. Deleting either deletes its allocations, so
+    # their numbers go back to the pool.
+    - kind: InterfacePhysical
+      relationships:
+        - name: port_allocations
+          peer: DcimPortAllocation
+          cardinality: many
+          optional: true
+          kind: Generic
+          identifier: portallocation__host_interface
+          on_delete: cascade
+    - kind: DcimDevice
+      relationships:
+        - name: port_allocations
+          peer: DcimPortAllocation
+          cardinality: many
+          optional: true
+          kind: Generic
+          identifier: portallocation__device
+          on_delete: cascade
