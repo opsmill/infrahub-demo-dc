@@ -220,3 +220,45 @@ nodes:
         kind: Number
         optional: true
         order_weight: 1350
+
+  # A leaf port handed to a host NIC by the virtualization cabling generator.
+  # port_index is drawn from the number pool Infrahub creates for it, and the
+  # pool counts the numbers held on every live branch: two branches that each
+  # cable a host receive different ports, where picking "the first port with no
+  # cable" in each branch gives both the same one. allocation_scope gives every
+  # device its own 1-48 range. The index is the position of the port in the
+  # device's customer ports, sorted by name, starting at 1.
+  - name: PortAllocation
+    namespace: Dcim
+    description: Leaf customer port handed to a host NIC, by its position on the leaf
+    label: Port Allocation
+    include_in_menu: false
+    icon: mdi:ethernet
+    display_label: "{{ device__name__value }} #{{ port_index__value }}"
+    attributes:
+      - name: port_index
+        kind: NumberPool
+        description: Position of the port in the device's customer ports, sorted by name, from 1
+        read_only: true
+        order_weight: 1000
+        parameters:
+          ranges:
+            - start: 1
+              end: 48
+          allocation_scope:
+            - device
+    relationships:
+      - name: device
+        peer: DcimDevice
+        cardinality: one
+        optional: false
+        kind: Attribute
+        identifier: portallocation__device
+        order_weight: 1100
+      - name: host_interface
+        peer: InterfacePhysical
+        cardinality: one
+        optional: false
+        kind: Attribute
+        identifier: portallocation__host_interface
+        order_weight: 1200

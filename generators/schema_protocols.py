@@ -319,6 +319,12 @@ class DcimCable(DcimConnector):
     status: DropdownOptional
 
 
+class DcimPortAllocation(CoreNode):
+    port_index: Integer
+    device: RelationshipAttribute[DcimDevice]
+    host_interface: RelationshipAttribute[InterfacePhysical]
+
+
 class VirtualizationCluster(CoreNode):
     description: StringOptional
     name: String
