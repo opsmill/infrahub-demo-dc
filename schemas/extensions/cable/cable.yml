@@ -227,7 +227,9 @@ nodes:
   # cable a host receive different ports, where picking "the first port with no
   # cable" in each branch gives both the same one. allocation_scope gives every
   # device its own 1-48 range. The index is the position of the port in the
-  # device's customer ports, sorted by name, starting at 1.
+  # device's customer ports, sorted by name, starting at 1. A port that was
+  # cabled without an allocation is recorded against the host NIC on the far
+  # end of its cable, or against the port itself when there is no host NIC.
   - name: PortAllocation
     namespace: Dcim
     description: Leaf customer port handed to a host NIC, by its position on the leaf

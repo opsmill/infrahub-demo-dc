@@ -12,6 +12,8 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
+from infrahub_sdk.exceptions import GraphQLError
+
 from generators.generate_virtualization_cabling import (
     CREATE_PORT_ALLOCATION,
     DELETE_PORT_ALLOCATION,
@@ -50,7 +52,7 @@ class FakeInfrahub:
     def __init__(
         self,
         ports: list[SimpleNamespace],
-        draws: list[int | None] | None = None,
+        draws: list[int | None | Exception] | None = None,
         existing: list[SimpleNamespace] | None = None,
         far_ends: dict[str, dict[str, Any]] | None = None,
     ) -> None:
@@ -83,7 +85,10 @@ class FakeInfrahub:
         }[query]
         self.calls.append((name, variables))
         if name == "create":
-            allocation = _allocation(f"allocation-{len(self.created) + 1}", self.draws.pop(0))
+            drawn = self.draws.pop(0)
+            if isinstance(drawn, Exception):
+                raise drawn
+            allocation = _allocation(f"allocation-{len(self.created) + 1}", drawn)
             self.created.append(allocation)
             return {"DcimPortAllocationCreate": {"object": {"id": allocation.id}}}
         if name == "far_end":
@@ -160,12 +165,50 @@ async def test_existing_cable_is_recorded_and_next_port_taken() -> None:
     assert fake.called("delete") == []
 
 
-async def test_taken_port_with_no_host_nic_gives_the_number_back() -> None:
-    """A drawn port taken by something other than a host NIC skips the leaf and frees the number."""
+async def test_port_taken_by_something_else_is_recorded_against_itself() -> None:
+    """A drawn port whose far end is not a host NIC keeps its number, and the next port is used."""
+    fake = FakeInfrahub(
+        [_port("Ethernet1"), _port("Ethernet2")],
+        draws=[1, 2],
+        far_ends={"port-Ethernet1": _far_end("port-Ethernet1", "console-1", typename="DcimConsoleInterface")},
+    )
+    candidates = [_port("Ethernet2")]
+
+    port = await _generator(fake)._claim_port(LEAF, candidates, "host-1", "eth0", NIC_ID)
+
+    assert port is not None
+    assert port.name.value == "Ethernet2"
+    assert fake.called("reassign") == [{"id": "allocation-1", "host_interface": "port-Ethernet1"}]
+    assert fake.called("delete") == []
+
+
+async def test_reused_allocation_for_a_taken_port_is_given_back() -> None:
+    """An allocation from an earlier run is never handed to another NIC; it is deleted and a fresh one drawn."""
+    earlier = _allocation("allocation-earlier", 1)
+    fake = FakeInfrahub(
+        [_port("Ethernet1"), _port("Ethernet2")],
+        draws=[2],
+        existing=[earlier],
+    )
+    # The first lookup finds the earlier allocation; once it is deleted the NIC holds none.
+    fake.client.filters.side_effect = [fake.ports, [earlier], []]
+    candidates = [_port("Ethernet2")]
+
+    port = await _generator(fake)._claim_port(LEAF, candidates, "host-1", "eth0", NIC_ID)
+
+    assert port is not None
+    assert port.name.value == "Ethernet2"
+    assert fake.called("delete") == [{"id": "allocation-earlier"}]
+    assert fake.called("reassign") == []
+    earlier.save.assert_not_awaited()
+
+
+async def test_port_already_cabled_to_this_nic_stops() -> None:
+    """A drawn port whose cable ends on this NIC records it for this NIC and stops, instead of looping."""
     fake = FakeInfrahub(
         [_port("Ethernet1"), _port("Ethernet2")],
         draws=[1],
-        far_ends={"port-Ethernet1": _far_end("port-Ethernet1", "console-1", typename="DcimConsoleInterface")},
+        far_ends={"port-Ethernet1": _far_end("port-Ethernet1", NIC_ID)},
     )
     candidates = [_port("Ethernet2")]
 
@@ -173,8 +216,22 @@ async def test_taken_port_with_no_host_nic_gives_the_number_back() -> None:
 
     assert port is None
     assert candidates == []
-    assert fake.called("delete") == [{"id": "allocation-1"}]
     assert fake.called("reassign") == []
+    fake.created[0].save.assert_awaited_once_with(allow_upsert=True)
+
+
+async def test_exhausted_pool_skips_the_leaf() -> None:
+    """When every number on the leaf is held, the leaf is skipped instead of failing the host's run."""
+    fake = FakeInfrahub(
+        [_port("Ethernet1"), _port("Ethernet2")],
+        draws=[GraphQLError(errors=[{"message": "pool exhausted"}])],
+    )
+    candidates = [_port("Ethernet2")]
+
+    port = await _generator(fake)._claim_port(LEAF, candidates, "host-1", "eth0", NIC_ID)
+
+    assert port is None
+    assert candidates == []
 
 
 async def test_index_past_the_last_port_gives_the_number_back() -> None:

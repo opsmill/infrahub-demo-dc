@@ -470,9 +470,11 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
         A port the pool hands out can already have a cable: one made before
         port allocations existed, or by hand. The pool cannot know about it, so
         the allocation is handed to the NIC on the far end of that cable - which
-        records the cable - and the next number is drawn. Each pass either
-        returns a port, records one existing cable, or gives up on the leaf, so
-        the loop ends.
+        records the cable - and the next number is drawn. When the far end is
+        not a physical interface, the allocation is recorded against the leaf
+        port itself, so the number stays held either way. Each pass returns a
+        port, records one existing cable, deletes an allocation this NIC reused
+        but cannot use, or gives up on the leaf, so the loop ends.
 
         Every call removes at least one port from `candidates` or empties it,
         so the cabling loop always moves on.
@@ -498,7 +500,15 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
         ordered = [by_name[name] for name in safe_sort_interface_list(list(by_name))]
 
         while candidates:
-            allocation = await self._port_allocation(leaf.id, host_interface_id)
+            try:
+                allocation, reused = await self._port_allocation(leaf.id, host_interface_id)
+            except GraphQLError as exc:
+                # Every number on this leaf is held, on this branch or another.
+                self.logger.warning(
+                    f"- No port number left on {leaf.name.value} for {host_name}:{nic_name} ({exc}), skipping this leaf"
+                )
+                candidates.clear()
+                return None
             index = allocation.port_index.value
             if index is None or not 1 <= index <= len(ordered):
                 self.logger.warning(
@@ -516,15 +526,24 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
                     await self._keep_tracked(allocation)
                     return candidates.pop(position)
 
-            owner_id = await self._far_end_interface(port.id)
-            if owner_id is None:
-                self.logger.warning(
-                    f"- The number pool gave {host_name}:{nic_name} {leaf.name.value}:{port.name.value} (#{index}), "
-                    "which is not free and has no host NIC on its far end - skipping this leaf"
-                )
+            if reused:
+                # An allocation from an earlier run is in this host's tracking
+                # group, so it cannot be handed to another NIC: this host's next
+                # run would delete it. Give its number back and draw again; the
+                # fresh draw records the port if it is still taken.
                 await self._delete_port_allocation(allocation.id)
+                continue
+
+            owner_id = await self._far_end_interface(port.id)
+            if owner_id == host_interface_id:
+                # This NIC is already cabled to the port, by hand or by an
+                # overlapping run for the same host. The allocation records it.
+                await self._keep_tracked(allocation)
                 candidates.clear()
                 return None
+            # A port taken by something other than a host NIC is recorded
+            # against itself, so its number stays held and the leaf stays usable.
+            owner_id = owner_id or port.id
             await self.client.execute_graphql(
                 query=REASSIGN_PORT_ALLOCATION,
                 variables={"id": allocation.id, "host_interface": owner_id},
@@ -536,7 +555,7 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
             )
         return None
 
-    async def _port_allocation(self, leaf_id: str, host_interface_id: str) -> Any:
+    async def _port_allocation(self, leaf_id: str, host_interface_id: str) -> tuple[Any, bool]:
         """Return the NIC's allocation on the leaf, drawing a number when it has none.
 
         A new allocation is created with a plain mutation, outside the tracking
@@ -549,7 +568,11 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
             host_interface_id: The host NIC.
 
         Returns:
-            The allocation, with the number Infrahub drew in port_index.
+            The allocation, with the number Infrahub drew in port_index, and
+            whether it is one the NIC already held.
+
+        Raises:
+            GraphQLError: When the leaf's pool has no number left.
         """
         allocations = await self.client.filters(
             kind=DcimPortAllocation,
@@ -558,14 +581,14 @@ class VirtualizationHostCablingGenerator(InfrahubGenerator):
             device__ids=[leaf_id],
         )
         if allocations:
-            return allocations[0]
+            return allocations[0], True
         result = await self.client.execute_graphql(
             query=CREATE_PORT_ALLOCATION,
             variables={"device": leaf_id, "host_interface": host_interface_id},
             branch_name=self.branch,
         )
         allocation_id = result["DcimPortAllocationCreate"]["object"]["id"]
-        return await self.client.get(kind=DcimPortAllocation, branch=self.branch, id=allocation_id)
+        return await self.client.get(kind=DcimPortAllocation, branch=self.branch, id=allocation_id), False
 
     async def _delete_port_allocation(self, allocation_id: str) -> None:
         """Delete an allocation this run drew but cannot use, so its number is free again.
